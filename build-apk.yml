@@ -1,0 +1,39 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install dependencies
+        run: |
+          npm install
+          npm install --no-save jsqr
+          cp node_modules/jsqr/dist/jsQR.js docs/jsQR.js
+      - name: Add Android platform
+        run: npx cap add android
+      - name: Icons and splash
+        run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#06101f' --splashBackgroundColor '#06101f'
+      - name: Camera permission
+        run: sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.CAMERA" />#' android/app/src/main/AndroidManifest.xml
+      - name: Sync web files into the app
+        run: npx cap sync android
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ORYA-SCANNER-PRO-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

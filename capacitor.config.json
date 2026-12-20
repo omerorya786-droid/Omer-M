@@ -1,0 +1,19 @@
+{
+ "appId": "com.aosecurity.oryascanner",
+ "appName": "ORYA SCANNER PRO",
+ "webDir": "docs",
+ "backgroundColor": "#080B0A",
+ "plugins": {
+  "SplashScreen": {
+   "launchShowDuration": 1500,
+   "backgroundColor": "#080B0A",
+   "showSpinner": false
+  },
+  "CapacitorHttp": {
+   "enabled": true
+  }
+ },
+ "android": {
+  "allowMixedContent": false
+ }
+}
